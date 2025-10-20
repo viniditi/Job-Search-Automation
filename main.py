@@ -8,12 +8,21 @@ from seleniumbase import SB
 import time
 
 
+
 driver = webdriver.Chrome()
 
 
 def delete_all_from_input(element: WebElement):
     element.send_keys(Keys.CONTROL, 'a')
     element.send_keys(Keys.BACKSPACE)
+
+# TODO: implementar essa função onde o pop up do google e a rejeição dos cookies podem aparecer.
+def reject_all_cookies():
+    time.sleep(5)
+    driver.find_element(By.CSS_SELECTOR, '#google-Only-Modal > div > div.google-Only-Modal-Upper-Row > button').click()
+    #wait here
+    time.sleep(5)
+    driver.find_element(By.CSS_SELECTOR, '#onetrust-reject-all-handler').click()
 
 
 POSITION_LOCATION = ('Desenvolvedor Web', 'São Paulo')
@@ -68,17 +77,58 @@ driver.find_element(By.CSS_SELECTOR, "button[type='submit']").click()
 # wait here
 time.sleep(5)
 
-jobs = driver.find_elements(By.CSS_SELECTOR, '#mosaic-provider-jobcards > ul')
+proceed = True
+count = 2
 
-sla = jobs.get_attribute("innerHTML")
+while proceed:
+    for job in range(2, 21):
 
-print(sla)
+        try:
+            jobs = driver.find_element(By.XPATH, f'/html/body/main/div/div[2]/div/div[5]/div/div[1]/div[5]/div/ul/li[{job}]/div/div/div/div[1]/div/div/table/tbody/tr/td/div[1]/h2/a/span')
+            print(jobs.text)
+            driver.execute_script("window.scrollBy(0, 500);") 
+            if "fortaleça seu perfil" in driver.page_source.lower():
+                driver.find_element(By.CSS_SELECTOR, "#uip-micro-content-provider > div > div > div.css-12damdt.esu7hk30 > div.css-vlpel9.e1gufzzf0 > div.css-z6gepg.eu4oa1w0 > div.css-u74ql7.eu4oa1w0 > button").click()
+                driver.find_element(By.CLASS_NAME, "css-1nbp994").click()
 
-#TODO: Usar o xPath parcial ou o CSS Selector para pegar todos as informações da div.
-primeiro_css = "#mosaic-provider-jobcards > ul > li:nth-child(2) > div > div > div > div.slider_item.css-17bghu4.eu4oa1w0 > div > div > table > tbody > tr > td"
+        except:
+            pass
 
-primeiro_xpath = '//*[@id="mosaic-provider-jobcards"]/ul/li[2]/div/div/div/div[1]/div/div/table/tbody/tr/td'
+    while True:
+        question = input("Would you like to proceed? (y) or (n)").lower()
+        if question == 'y':
+            try:
+                driver.find_element(By.XPATH, f'/html/body/main/div/div[2]/div/div[5]/div/div[1]/nav/ul/li[{count}]/a').click()
+                count = 4
+                break
+            except:
+                print("final alcançado.")
+        elif question == 'n':
+            proceed = False
+            driver.quit()
+            break
+        else:
+            print("Character not recognised.\n")
 
-segundo_css = '#mosaic-provider-jobcards > ul > li:nth-child(3) > div > div > div > div.slider_item.css-17bghu4.eu4oa1w0 > div > div > table > tbody > tr > td'
 
-segundo_xpath = '//*[@id="mosaic-provider-jobcards"]/ul/li[3]/div/div/div/div[1]/div/div/table/tbody/tr/td'
+# Daqui para baixo é para acessar sua conta do indeed.
+
+# # wait here
+# time.sleep(2)
+# driver.find_element(By.XPATH, '/html/body/div[1]/div[2]/div/main/div/div/div[2]/div/div[2]/div[1]/button').click()
+
+# # wait here
+# time.sleep(2)
+# driver.find_element(By.XPATH, '/html/body/div[1]/div[2]/div/main/div/div/div[2]/div/div[2]/div[1]/button').click()
+
+# #wait here
+# time.sleep(3)
+# driver.switch_to.window(driver.window_handles[1])
+
+# time.sleep(5)
+# sla = driver.find_element(By.TAG_NAME, 'input')
+
+## email vai aqui
+# sla.send_keys("")
+
+# driver.find_element(By.XPATH, '/html/body/div[2]/div[1]/div[2]/c-wiz/main/div[3]/div/div[1]/div/div/button')
